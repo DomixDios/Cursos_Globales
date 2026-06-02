@@ -9,4 +9,4 @@
     <link href="<?= BASE_URL ?>/assets/css/main.css" rel="stylesheet">
     <?= $extraCss ?? '' ?>
 </head>
-<body>
+<body data-user-role="<?= e(currentUserRole() ?? '') ?>">

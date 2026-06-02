@@ -77,6 +77,25 @@ if (isset($roleMap[$page])) {
     }
 }
 
+// Handle registration POST before rendering layout (to allow redirect before output)
+$registerError = '';
+if ($page === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $pdo = getDB();
+    $stmt = $pdo->prepare('INSERT INTO usuarios (nombre_completo, email, password, rol) VALUES (?, ?, ?, ?)');
+    try {
+        $stmt->execute([
+            $_POST['full_name'],
+            $_POST['email'],
+            password_hash($_POST['password'], PASSWORD_DEFAULT),
+            'estudiante'
+        ]);
+        login($_POST['email'], $_POST['password']);
+        redirect(BASE_URL . '/index.php?page=student-dashboard');
+    } catch (PDOException $e) {
+        $registerError = 'El email ya está registrado.';
+    }
+}
+
 $pageTitle = ucfirst(str_replace('-', ' ', $page));
 $extraCss  = '';
 $extraJs   = '';

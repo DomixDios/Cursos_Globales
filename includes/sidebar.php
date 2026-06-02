@@ -23,11 +23,12 @@ $menuMap = [
         ['label' => 'Perfil',        'icon' => 'bi-person',       'page' => 'teacher-profile'],
     ],
     'estudiante' => [
-        ['label' => 'Panel',          'icon' => 'bi-speedometer2',   'page' => 'student-dashboard'],
-        ['label' => 'Mis Cursos',    'icon' => 'bi-book',           'page' => 'my-courses'],
-        ['label' => 'Progreso',       'icon' => 'bi-graph-up-arrow', 'page' => 'progress'],
-        ['label' => 'Certificados',   'icon' => 'bi-patch-check-fill','page' => 'certificates'],
-        ['label' => 'Perfil',         'icon' => 'bi-person-circle',  'page' => 'profile'],
+        ['label' => 'Panel',          'icon' => 'bi-speedometer2',     'page' => 'student-dashboard'],
+        ['label' => 'Mis Cursos',    'icon' => 'bi-book',             'page' => 'my-courses'],
+        ['label' => 'Catálogo',      'icon' => 'bi-search',           'page' => 'catalog'],
+        ['label' => 'Progreso',       'icon' => 'bi-graph-up-arrow',   'page' => 'progress'],
+        ['label' => 'Certificados',   'icon' => 'bi-patch-check-fill', 'page' => 'certificates'],
+        ['label' => 'Perfil',         'icon' => 'bi-person-circle',    'page' => 'profile'],
     ],
 ];
 
