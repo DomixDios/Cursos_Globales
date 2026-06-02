@@ -1,28 +1,8 @@
-<?php
-$pageTitle = 'Registro';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_once __DIR__ . '/../../config/database.php';
-    $pdo = getDB();
-    $stmt = $pdo->prepare('INSERT INTO usuarios (nombre_completo, email, password, rol) VALUES (?, ?, ?, ?)');
-    try {
-        $stmt->execute([
-            $_POST['full_name'],
-            $_POST['email'],
-            password_hash($_POST['password'], PASSWORD_DEFAULT),
-            'estudiante'
-        ]);
-        $user = currentUser();
-        if (!$user) login($_POST['email'], $_POST['password']);
-        redirect(BASE_URL . '/index.php?page=student-dashboard');
-    } catch (PDOException $e) {
-        $error = 'El email ya est? registrado.';
-    }
-}
-?>
+<?php $pageTitle = 'Registro'; ?>
 <section class="container py-5" style="max-width:480px;">
     <h2 class="mb-4 fw-bold">Crear cuenta</h2>
-    <?php if (isset($error)): ?>
-        <div class="alert alert-danger py-2"><?= $error ?></div>
+    <?php if ($registerError): ?>
+        <div class="alert alert-danger py-2"><?= $registerError ?></div>
     <?php endif; ?>
     <form method="post">
         <div class="mb-3">

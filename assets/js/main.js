@@ -31,6 +31,108 @@ $(function () {
         $('#loginError').addClass('d-none');
     });
 
+    function loadCatalog() {
+        var grid = $('#courseGrid');
+        if (!grid.length) return;
+        var categoryEl = $('#filterCategory');
+        var levelEl = $('#filterLevel');
+        var searchEl = $('#searchInput');
+        var spinner = $('#loadingSpinner');
+        var userRole = $('body').data('user-role');
+
+        function fetchCourses() {
+            var params = {};
+            var cat = categoryEl.val();
+            var level = levelEl.val();
+            var search = searchEl.val();
+            if (cat) params.category = cat;
+            if (level) params.level = level;
+            if (search) params.search = search;
+
+            spinner.removeClass('d-none');
+            $.get(BASE_URL + '/api/catalog.php', params)
+                .done(function (courses) {
+                    spinner.addClass('d-none');
+                    if (!courses || courses.length === 0) {
+                        grid.html('<div class="col-12 text-center text-muted py-5"><i class="bi bi-book fs-1 d-block mb-3"></i><p>No se encontraron cursos disponibles.</p></div>');
+                        return;
+                    }
+                    var html = '';
+                    var enrolledIds = window._enrolledIds || [];
+                    $.each(courses, function (i, c) {
+                        var img = c.miniatura ? BASE_URL + '/' + c.miniatura : 'https://placehold.co/600x400/eee/999?text=Curso';
+                        var badge = '<span class="badge bg-' + (c.nivel === 'principiante' ? 'success' : c.nivel === 'intermedio' ? 'warning' : 'danger') + '">' + (c.nivel || '') + '</span>';
+                        var rating = c.promedio_valoracion ? '<small class="text-warning"><i class="bi bi-star-fill"></i> ' + c.promedio_valoracion + '</small>' : '';
+                        var students = c.total_estudiantes ? '<small class="text-muted ms-2"><i class="bi bi-people"></i> ' + c.total_estudiantes + '</small>' : '';
+
+                        html += '<div class="col-md-6 col-lg-4">';
+                        html += '<div class="card h-100">';
+                        html += '<img src="' + img + '" class="card-img-top" style="height:180px;object-fit:cover" alt="' + c.titulo + '">';
+                        html += '<div class="card-body d-flex flex-column">';
+                        html += '<h5 class="card-title fw-bold">' + c.titulo + '</h5>';
+                        html += '<p class="text-muted small mb-2">' + badge + ' &middot; ' + (c.profesor_nombre || '') + '</p>';
+                        html += '<p class="text-muted small flex-grow-1">' + (c.descripcion_corta || '') + '</p>';
+                        if (rating || students) {
+                            html += '<div class="mb-2">' + rating + students + '</div>';
+                        }
+                        html += '<div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top">';
+                        html += '<span class="fw-bold text-primary fs-5">' + (c.precio > 0 ? '$' + parseFloat(c.precio).toFixed(2) : 'Gratis') + '</span>';
+
+                        if (userRole === 'estudiante') {
+                            if (enrolledIds.indexOf(c.id) !== -1) {
+                                html += '<span class="btn btn-sm btn-success disabled"><i class="bi bi-check-circle"></i> Inscrito</span>';
+                            } else {
+                                html += '<button class="btn btn-sm btn-primary btn-enroll" data-course-id="' + c.id + '"><i class="bi bi-plus-circle"></i> Inscribirse</button>';
+                            }
+                        } else if (!userRole) {
+                            html += '<button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="bi bi-person"></i> Iniciar sesi\u00f3n</button>';
+                        } else {
+                            html += '<span class="badge bg-secondary">Cat\u00e1logo</span>';
+                        }
+
+                        html += '</div></div></div></div>';
+                    });
+                    grid.html(html);
+                })
+                .fail(function () {
+                    spinner.addClass('d-none');
+                    grid.html('<div class="col-12 text-center text-danger py-5"><p>Error al cargar los cursos.</p></div>');
+                });
+        }
+
+        if (userRole === 'estudiante') {
+            $.get(BASE_URL + '/api/enrollment.php?action=my-courses')
+                .done(function (r) {
+                    window._enrolledIds = (r.courses || []).map(function (c) { return c.curso_id; });
+                    fetchCourses();
+                })
+                .fail(function () { fetchCourses(); });
+        } else {
+            fetchCourses();
+        }
+
+        categoryEl.on('change', fetchCourses);
+        levelEl.on('change', fetchCourses);
+        searchEl.on('keyup', function (e) { if (e.key === 'Enter') fetchCourses(); });
+
+        $(document).on('click', '.btn-enroll', function () {
+            var btn = $(this);
+            var courseId = btn.data('course-id');
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+            $.post(BASE_URL + '/api/enrollment.php?action=enroll', { course_id: courseId })
+                .done(function (res) {
+                    if (res.success) {
+                        btn.removeClass('btn-primary').addClass('btn-success').prop('disabled', true).html('<i class="bi bi-check-circle"></i> Inscrito');
+                    }
+                })
+                .fail(function () {
+                    btn.prop('disabled', false).html('<i class="bi bi-plus-circle"></i> Inscribirse');
+                    alert('Error al inscribirte. Intenta de nuevo.');
+                });
+        });
+    }
+    loadCatalog();
+
     function loadStudentDashboard() {
         var enrolledEl = $('#statEnrolled');
         if (!enrolledEl.length) return;

@@ -3,8 +3,8 @@ require_once __DIR__ . '/../config/database.php';
 header('Content-Type: application/json');
 
 $pdo = getDB();
-$where  = ['c.estado = ?'];
-$params = ['aprobado'];
+$where  = ['c.estado IN (?, ?)'];
+$params = ['aprobado', 'publicado'];
 $sql    = 'SELECT c.*, u.nombre_completo AS profesor_nombre, cat.nombre AS categoria_nombre,
            (SELECT ROUND(AVG(puntuacion),1) FROM resenas WHERE curso_id = c.id) AS promedio_valoracion,
            (SELECT COUNT(*) FROM inscripciones WHERE curso_id = c.id) AS total_estudiantes
