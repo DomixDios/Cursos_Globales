@@ -4,12 +4,25 @@ require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../config/auth.php';
 header('Content-Type: application/json');
 
+set_exception_handler(function (Throwable $e) {
+    error_log('[auth.php] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Error interno del servidor']);
+    exit;
+});
+
 $action = $_GET['action'] ?? '';
 
 if ($action === 'login') {
-    $email    = $_POST['email'] ?? '';
-    $password = $_POST['password'] ?? '';
-    echo json_encode(login($email, $password));
+    try {
+        $email    = $_POST['email'] ?? '';
+        $password = $_POST['password'] ?? '';
+        echo json_encode(login($email, $password));
+    } catch (Throwable $e) {
+        error_log('[auth.php login] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Error interno del servidor']);
+    }
     exit;
 }
 
